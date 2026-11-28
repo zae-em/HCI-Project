@@ -75,7 +75,7 @@ export function PracticeBar({ initialWeather, realMinutes, pickedMinutes }: {
   const label = picked === null || picked === real ? "Now" : picked > real ? "Estimated" : "Earlier today";
   return (
     <section aria-label="Weather and time"
-      className="sticky top-0 z-20 border-b border-amber-900/10 bg-white/80 px-4 py-3 backdrop-blur-md lg:px-8">
+      className="z-20 border-b border-amber-900/10 md:sticky md:top-0 bg-white/80 px-4 py-3 backdrop-blur-md lg:px-8">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-6">
         <div className="flex items-center gap-3">
           <label className="font-semibold" htmlFor="day-weather">Weather</label>

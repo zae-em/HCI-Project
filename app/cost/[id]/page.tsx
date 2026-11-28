@@ -98,12 +98,14 @@ export default async function CostPage({ params, searchParams }: {
     ? "Starting the " + name + " at " + time.format(plannedStart.start) + " should cost about " +
       money(plannedStart.cost) + " for " + appliance.minutes + " minutes, compared with " +
       money(nowCost ?? gridCost) + " starting now."
-    : summary;
+    // A message is read later, so it names the clock time instead of saying "now".
+    : summary.replace("Starting now is a good time.", "Starting at " + time.format(now) + " is a good time.")
+        .replace("compared with starting now.", "compared with starting at " + time.format(now) + ".");
   const familySummary = familyAdvice + " (WattWorth estimate)";
   const validUntil = plannedStart ? time.format(plannedStart.end) : best ? bestEnd : time.format(now + 60 * 60_000);
   const familyPath = "/family?" + new URLSearchParams({
     n: appliance.name, a: familyAdvice,
-    w: plannedStart ? time.format(plannedStart.start) + " to " + time.format(plannedStart.end) : best ? (startsNow ? "Now to " + bestEnd : bestStart + " to " + bestEnd) : "",
+    w: plannedStart ? time.format(plannedStart.start) + " to " + time.format(plannedStart.end) : best ? time.format(best.start) + " to " + bestEnd : "",
     u: validUntil,
   }).toString();
   const followKey = [id, weather, time.format(now), appliance.name].join("|");
