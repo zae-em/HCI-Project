@@ -22,7 +22,7 @@ Open http://localhost:3000. The Supabase CLI applies the schema migration and se
 
 ## Instructor walkthrough
 
-The home page, My Appliances, lists the demo appliances and has a menu. Usage & Costs, Net Billing and Recommendations open those sections of the AC page. Add an appliance keeps the new entry for the current session only.
+The home page, My Appliances, opens with current solar power, a run order for every appliance and your saving log, then lists the appliances. The menu has five pages: My Appliances, Usage & Costs, Selling Extra Solar, Recommendations and Settings. Weather and time of day are set in the Practice day box under the menu. Settings holds your own electricity rates. Added appliances, your rates, text size and the practice day are kept on the device in cookies. The "I followed this advice" log is kept in local storage.
 
 1. Choose Washing machine. The replay starts at 10:02 a.m. PKT with a 10:00 a.m. reading and a temporary household load spike.
 2. Read the Usage & Costs readings, compare Run now and After sunset, then read the suggested start under Best time to run and share the generated summary. On devices without native sharing, the button copies the text.
