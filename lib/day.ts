@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { bestSolarWindow, estimateCost, staleMinutes } from "./cost";
 import type { Appliance, Reading, Tariff } from "./cost";
+import { adminDb, currentSession, getUserState } from "./accounts";
 import { database, householdId } from "./database";
 import { clock, dayStart } from "./format";
 import { cookieNames, parseDay, parseRates, parseRunning, parseSaved, savedToAppliances } from "./settings";
@@ -25,22 +26,29 @@ export const liveNow = () => Math.floor(Date.now() / readingMs) * readingMs;
 // "estimated" if it has not, using the weather chosen for the day.
 export async function loadDay(query: DayQuery) {
   const jar = await cookies();
-  const saved = parseSaved(jar.get(cookieNames.apps)?.value);
+  // Signed in: the household and these four settings come from the account. Otherwise: the demo
+  // household and cookies on this device.
+  const session = await currentSession();
+  const state = session ? await getUserState(session.uid) : null;
+  const setting = (key: "apps" | "rates" | "run" | "fav", cookie: string) =>
+    state ? state[key] : clean(jar.get(cookie)?.value);
+  const saved = parseSaved(setting("apps", cookieNames.apps));
   const stored = parseDay(clean(jar.get(cookieNames.day)?.value));
-  const running = new Set(parseRunning(clean(jar.get(cookieNames.run)?.value)));
-  const favorites = parseRunning(clean(jar.get(cookieNames.fav)?.value));
-  const db = database();
+  const running = new Set(parseRunning(setting("run", cookieNames.run)));
+  const favorites = parseRunning(setting("fav", cookieNames.fav));
+  const hid = session?.household ?? householdId;
+  const db = session && hid !== householdId ? adminDb() : database();
   const [apps, tariffs] = await Promise.all([
-    db.from("appliances").select("id, name, power_kw, minutes").eq("household_id", householdId)
+    db.from("appliances").select("id, name, power_kw, minutes").eq("household_id", hid)
       .order("name").returns<Appliance[]>(),
-    db.from("tariffs").select("import_rate, export_rate").eq("household_id", householdId).single().returns<Tariff>(),
+    db.from("tariffs").select("import_rate, export_rate").eq("household_id", hid).single().returns<Tariff>(),
   ]);
   const error = apps.error ?? tariffs.error;
   if (error) throw new Error(error.message);
   if (!tariffs.data) throw new Error("Setup is incomplete.");
 
   const demoTariff = tariffs.data;
-  const tariff = parseRates(clean(jar.get(cookieNames.rates)?.value), demoTariff);
+  const tariff = parseRates(setting("rates", cookieNames.rates), demoTariff);
   const ownRates = tariff !== demoTariff;
   const weather: Weather = query.weather ? parseWeather(query.weather) : stored.weather ?? "sunny";
   const realNow = liveNow();
@@ -56,7 +64,7 @@ export async function loadDay(query: DayQuery) {
   const appliances = [...(apps.data ?? []), ...savedToAppliances(saved)] as (Appliance & { saved?: true })[];
   return {
     appliances, stored: apps.data ?? [], saved, tariff, demoTariff, ownRates, weather, today, yesterday,
-    now, realNow, when, running, favorites, demo, samples,
+    now, realNow, when, running, favorites, demo, samples, session,
   };
 }
 

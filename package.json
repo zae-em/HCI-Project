@@ -2,7 +2,7 @@
   "name": "wattworth",
   "version": "1.0.0",
   "scripts": {
-    "test": "node --test lib/cost.test.mjs lib/solar.test.mjs lib/settings.test.mjs",
+    "test": "node --test lib/cost.test.mjs lib/solar.test.mjs lib/settings.test.mjs lib/auth.test.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start"
