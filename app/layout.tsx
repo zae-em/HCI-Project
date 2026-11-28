@@ -1,24 +1,53 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { Suspense } from "react";
 import "./globals.css";
+import { liveNow } from "../lib/day";
+import { cookieNames, parseDay, parseFontSize } from "../lib/settings";
+import { MotionProvider } from "./components/motion-kit";
+import { PracticeBar } from "./components/prefs";
+import { MobileBar, Sidebar } from "./components/shell";
 
 export const metadata: Metadata = {
   title: "WattWorth",
   description: "Compare the cost of running an appliance now or later.",
 };
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const jar = await cookies();
+  const size = parseFontSize(jar.get(cookieNames.size)?.value);
+  let raw = "";
+  try { raw = decodeURIComponent(jar.get(cookieNames.day)?.value ?? ""); } catch { raw = ""; }
+  const day = parseDay(raw);
+  const picked = day.time ? Number(day.time.slice(0, 2)) * 60 + Number(day.time.slice(3)) : null;
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(liveNow());
+  const get = (type: string) => Number(parts.find((part) => part.type === type)?.value);
+  const real = get("hour") * 60 + get("minute");
+
   return (
-    <html lang="en">
+    <html lang="en" style={{ fontSize: size + "px" }}>
       <body>
-        <main className="mx-auto max-w-lg space-y-4 px-4 py-6 sm:py-10">
-          <header className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-400 pb-4">
-            <span className="text-2xl font-bold tracking-tight">WattWorth</span>
-            <span className="rounded-full border border-stone-600 px-3 py-1 text-sm font-semibold">
-              Solar demo
-            </span>
-          </header>
-          {children}
-        </main>
+        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:font-semibold">Skip to main content</a>
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+          <div className="blob blob-a" /><div className="blob blob-b" /><div className="blob blob-c" />
+        </div>
+        <MotionProvider>
+          <div className="min-h-screen lg:flex">
+            <Suspense fallback={null}>
+              <Sidebar initialFont={size} />
+              <MobileBar />
+            </Suspense>
+            <div className="min-w-0 flex-1 pb-24 lg:pb-0">
+              <Suspense fallback={null}>
+                <PracticeBar initialWeather={day.weather ?? "sunny"} realMinutes={real} pickedMinutes={picked} />
+              </Suspense>
+              <main id="main" className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 lg:px-8 lg:py-8">
+                {children}
+              </main>
+            </div>
+          </div>
+        </MotionProvider>
       </body>
     </html>
   );
