@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { logout } from "../actions";
 import { FontSizeControl } from "./prefs";
 
 // The app frame: a sidebar on laptops, a tab bar on phones. Every item is its own page (A-05).
@@ -11,16 +12,19 @@ const icons: Record<string, string> = {
   usage: "M13 2L3 14h9l-1 8 10-12h-9z",
   selling: "M3 17l6-6 4 4 8-8M15 7h6v6",
   advice: "M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z",
+  admin: "M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z",
+  account: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
   settings: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
 };
 
-const items = [
+const baseItems = [
   { label: "My Appliances", short: "Home", href: "/", icon: "home" },
   { label: "Usage & Costs", short: "Usage", href: "/usage", icon: "usage" },
   { label: "Selling Extra Solar", short: "Selling", href: "/selling", icon: "selling" },
   { label: "Recommendations", short: "Advice", href: "/advice", icon: "advice" },
   { label: "Settings", short: "Settings", href: "/settings", icon: "settings" },
 ];
+const adminItem = { label: "Admin", short: "Admin", href: "/admin", icon: "admin" };
 
 function Icon({ name, className = "h-5 w-5" }: { name: string; className?: string }) {
   return (
@@ -49,8 +53,29 @@ function isCurrent(href: string, path: string) {
   return href === "/" ? path === "/" || path.startsWith("/cost") : path.startsWith(href);
 }
 
-export function Sidebar({ initialFont }: { initialFont: number }) {
+export type Account = { username: string; role: "admin" | "member" } | null;
+
+function AccountBox({ account, accountsOn }: { account: Account; accountsOn: boolean }) {
+  if (!accountsOn) return null;
+  return account ? (
+    <div className="space-y-2 rounded-2xl bg-white/10 p-4">
+      <p className="text-sm">Signed in as</p>
+      <p className="break-all font-bold">{account.username}{account.role === "admin" ? " · admin" : ""}</p>
+      <form action={logout}>
+        <button type="submit" className="min-h-12 w-full rounded-xl border border-white/60 font-semibold text-white transition hover:bg-white/10 active:scale-95">Log out</button>
+      </form>
+    </div>
+  ) : (
+    <div className="space-y-2 rounded-2xl bg-white/10 p-4">
+      <p className="text-sm">You are using the demo house.</p>
+      <Link href="/login" className="flex min-h-12 items-center justify-center rounded-xl bg-amber-400 font-semibold text-stone-950 transition hover:bg-amber-300 active:scale-95">Log in</Link>
+    </div>
+  );
+}
+
+export function Sidebar({ initialFont, account, accountsOn }: { initialFont: number; account: Account; accountsOn: boolean }) {
   const path = usePathname();
+  const items = account?.role === "admin" ? [...baseItems, adminItem] : baseItems;
   return (
     <aside className="sticky top-0 hidden h-screen w-[280px] shrink-0 flex-col gap-6 overflow-y-auto bg-gradient-to-b from-stone-950 via-stone-900 to-amber-950 p-5 text-white lg:flex">
       <Link href="/" className="rounded-xl text-white focus-visible:outline-white"><Logo /></Link>
@@ -74,17 +99,24 @@ export function Sidebar({ initialFont }: { initialFont: number }) {
           })}
         </ul>
       </nav>
+      <AccountBox account={account} accountsOn={accountsOn} />
       <div className="rounded-2xl bg-white/10 p-4"><FontSizeControl initial={initialFont} dark /></div>
     </aside>
   );
 }
 
-export function MobileBar() {
+export function MobileBar({ account, accountsOn }: { account: Account; accountsOn: boolean }) {
   const path = usePathname();
+  const items = account?.role === "admin" ? [...baseItems, adminItem] : baseItems;
   return (
     <>
       <header className="flex items-center justify-between bg-gradient-to-r from-stone-950 to-amber-950 px-4 py-3 text-white lg:hidden">
         <Logo />
+        {accountsOn && (account ? (
+          <form action={logout}><button type="submit" className="min-h-12 rounded-xl border border-white/60 px-4 font-semibold">Log out</button></form>
+        ) : (
+          <Link href="/login" className="flex min-h-12 items-center rounded-xl bg-amber-400 px-4 font-semibold text-stone-950">Log in</Link>
+        ))}
       </header>
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-300 bg-white/95 backdrop-blur lg:hidden">
         <ul className="mx-auto flex max-w-lg">

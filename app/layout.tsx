@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 import "./globals.css";
+import { accountsConfigured, currentSession } from "../lib/accounts";
 import { liveNow } from "../lib/day";
 import { cookieNames, parseDay, parseFontSize } from "../lib/settings";
 import { MotionProvider } from "./components/motion-kit";
@@ -15,6 +16,9 @@ export const metadata: Metadata = {
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const jar = await cookies();
+  const session = await currentSession();
+  const account = session ? { username: session.username, role: session.role } : null;
+  const accountsOn = accountsConfigured();
   const size = parseFontSize(jar.get(cookieNames.size)?.value);
   let raw = "";
   try { raw = decodeURIComponent(jar.get(cookieNames.day)?.value ?? ""); } catch { raw = ""; }
@@ -35,8 +39,8 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <MotionProvider>
           <div className="min-h-screen lg:flex">
             <Suspense fallback={null}>
-              <Sidebar initialFont={size} />
-              <MobileBar />
+              <Sidebar initialFont={size} account={account} accountsOn={accountsOn} />
+              <MobileBar account={account} accountsOn={accountsOn} />
             </Suspense>
             <div className="min-w-0 flex-1 pb-24 lg:pb-0">
               <Suspense fallback={null}>

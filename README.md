@@ -48,3 +48,11 @@ For a paused project, select Resume project and wait until it is healthy. Then s
 Database requests time out after 10 seconds so an unavailable service reaches the recovery screen. The retry button requests the route again using Next.js's error-boundary retry callback.
 
 Supabase documents pausing and restoration at https://supabase.com/docs/guides/platform/free-project-pausing.
+
+## Accounts, login and the admin page
+
+Without any extra setup the app runs as the shared demo house, and added appliances, rates, running appliances and favourites are kept in cookies on the device.
+
+With accounts switched on, people can sign up or log in. Their household, added appliances, rates, running appliances and favourites then follow the account to any device. An admin sees totals and every account on `/admin`, and can add, delete or reset accounts.
+
+To switch it on, run `supabase/migrations/20261128000000_accounts.sql` once in the Supabase SQL Editor of the hosted project, then set `SUPABASE_SERVICE_ROLE_KEY` and `SESSION_SECRET` (at least 20 characters) on the server. Both are server only. Keep them out of the repository. The starter accounts are `admin` and `demo`, and their passwords are kept outside the repository.

@@ -2,17 +2,16 @@
 
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { cookieNames } from "../../lib/settings";
-import { writeCookie } from "./prefs";
+import { saveSetting } from "../actions";
 
 // Tell the app an appliance is on. It adds that appliance's power to "your home using", so the
 // advice for everything else reflects what is really running. It does not switch anything off:
 // WattWorth cannot control a real appliance. Kept on this device.
 export function RunToggle({ id, name, running, all }: { id: string; name: string; running: boolean; all: string[] }) {
   const router = useRouter();
-  function toggle() {
+  async function toggle() {
     const next = running ? all.filter((item) => item !== id) : [...all, id];
-    writeCookie(cookieNames.run, JSON.stringify(next));
+    await saveSetting("run", JSON.stringify(next));
     router.refresh();
   }
   return (

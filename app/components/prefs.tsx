@@ -4,6 +4,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { checkRates, cookieNames, fontSize } from "../../lib/settings";
 import { weathers } from "../../lib/solar";
+import { saveSetting } from "../actions";
 import type { Weather } from "../../lib/solar";
 
 export function writeCookie(name: string, value: string) {
@@ -146,20 +147,20 @@ export function RatesForm({ buy, sell, own }: { buy: number; sell: number; own: 
   const [errors, setErrors] = useState<string[]>([]);
   const [message, setMessage] = useState("");
 
-  function save(event: React.FormEvent<HTMLFormElement>) {
+  async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const nextBuy = Number(form.get("buy")), nextSell = Number(form.get("sell"));
     const problems = checkRates(nextBuy, nextSell);
     setErrors(problems);
     if (problems.length) return setMessage("");
-    writeCookie(cookieNames.rates, nextBuy + "," + nextSell);
-    setMessage("Saved on this device. Every page now uses Rs " + nextBuy + " to buy and Rs " + nextSell + " sent back.");
+    await saveSetting("rates", nextBuy + "," + nextSell);
+    setMessage("Saved. Every page now uses Rs " + nextBuy + " to buy and Rs " + nextSell + " sent back.");
     router.refresh();
   }
 
-  function reset() {
-    document.cookie = cookieNames.rates + "=; path=/; max-age=0";
+  async function reset() {
+    await saveSetting("rates", null);
     setErrors([]);
     setMessage("Back to the default rates.");
     router.refresh();

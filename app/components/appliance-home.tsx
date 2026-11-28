@@ -4,10 +4,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Appliance } from "../../lib/cost";
-import { cookieNames, customHref, maxSaved } from "../../lib/settings";
+import { customHref, maxSaved } from "../../lib/settings";
 import type { SavedAppliance } from "../../lib/settings";
 import { PressLink } from "./motion-kit";
-import { writeCookie } from "./prefs";
+import { saveSetting } from "../actions";
 import { RunToggle } from "./run-toggle";
 
 function icon(name: string) {
@@ -40,14 +40,14 @@ export default function ApplianceHome({ stored, saved, running, favorites }: {
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
 
-  function keep(next: SavedAppliance[]) {
-    writeCookie(cookieNames.apps, JSON.stringify(next));
+  async function keep(next: SavedAppliance[]) {
+    await saveSetting("apps", JSON.stringify(next));
     router.refresh();
   }
 
-  function star(key: string) {
+  async function star(key: string) {
     const next = favorites.includes(key) ? favorites.filter((id) => id !== key) : [...favorites, key];
-    writeCookie(cookieNames.fav, JSON.stringify(next));
+    await saveSetting("fav", JSON.stringify(next));
     router.refresh();
   }
 
