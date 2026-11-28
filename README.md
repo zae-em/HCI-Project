@@ -22,22 +22,27 @@ Open http://localhost:3000. The Supabase CLI applies the schema migration and se
 
 ## Instructor walkthrough
 
-The home page, My Appliances, opens with current solar power, a run order for every appliance and your saving log, then lists the appliances. The menu has five pages: My Appliances, Usage & Costs, Selling Extra Solar, Recommendations and Settings. Weather and time of day are set in the Practice day box under the menu. Settings holds your own electricity rates. Added appliances, your rates, text size and the practice day are kept on the device in cookies. The "I followed this advice" log is kept in local storage.
+The menu has five pages. My Appliances opens with solar power now, the day's run order for every appliance and your saving log, then lists the appliances. Usage & Costs shows what the house is using and what one run of each appliance costs. Selling Extra Solar shows the price per unit bought and per unit sent back. Recommendations is the full run order with an explanation. Settings holds your own electricity rates and the text size.
 
-1. Choose Washing machine. The replay starts at 10:02 a.m. PKT with a 10:00 a.m. reading and a temporary household load spike.
-2. Read the Usage & Costs readings, compare Run now and After sunset, then read the suggested start under Best time to run and share the generated summary. On devices without native sharing, the button copies the text.
-3. Expand Demo reading states. Stale selects an older reading and Missing hides today's reading. Both can show yesterday at the same time. Empty queries a range with no rows and shows the manual estimate, which starts at 0 kW of spare solar.
-   The same states open directly by URL, for example /cost/washing-machine?demo=stale.
-4. Plan a cycle changes the cycle length or tries a later start. Net Billing, under Units sent back, shows the export rate separately from appliance cost.
-5. Run npm test for the cost checks and npm run build for the production build.
+A bar at the top of every page sets the weather and the time. The time follows the real clock in Karachi, rounded down to the latest 10-minute reading, and refreshes itself. Drag the slider to look at another time: later than now is shown as Estimated, earlier as Earlier today. Reset to now goes back.
+
+1. Choose Washing machine. Read Best time to run, then the cost if you start now and after sunset.
+2. Tap Send to family on WhatsApp, or Copy this advice instead. The message holds the advice and a link to a big-type page (/family) for the person who gets it.
+3. Press Mark as running on an appliance. Its power is added to the home's use, and solar goes to the biggest running appliances first.
+4. Star appliances to keep them as favourites. With more than six appliances the list is grouped by power and a search box appears.
+5. Under Reading states (for testing) on an appliance page, Stale, Missing and Empty show how the page behaves when the solar feed is late. The same states open by URL, for example /cost/washing-machine?demo=stale.
+6. Plan a cycle changes the cycle length or tries a later start. Each start time shows its cost.
+7. Run npm test for the unit tests and npm run build for the production build.
 
 Older links that end in ?v=after still work and show the same pages.
 
 ## What the prototype computes
 
-Supabase stores both days of simulated solar and home demand, the appliance power and cycle duration, and the household's example import and export rates. The replay clock is fixed. Future samples for the replay day serve as the forecast. The stored tariffs are demo inputs and can be edited in Supabase.
+Supabase stores the appliances (power and cycle length) and the household's import and export rates. Solar power and home use are generated in lib/solar.ts for five kinds of day (sunny, hazy, partly cloudy, cloudy, rainy), one reading every 10 minutes. The generated forecast for the rest of the day is the same data as the readings, so the forecast is always right. Real clouds can differ.
 
-In lib/cost.ts, the app subtracts existing home demand from solar generation to find spare solar. It calculates how much appliance power still comes from the grid, multiplies by cycle hours, then applies the stored import rate. The now estimate holds the latest reading constant for the cycle. The after-sunset estimate assumes grid power only. The later-window calculation checks each possible 15-minute start and prices the full cycle across the forecast samples. The export rate is displayed separately.
+In lib/cost.ts, the app subtracts the home's use from solar generation to find spare solar, works out how much appliance power still comes from the grid, multiplies by cycle hours, and applies the import rate. The start-now estimate holds the latest reading constant for the cycle. The after-sunset estimate assumes grid power only.
+
+In lib/plan.ts, the appliances are planned for the day biggest first. Each one takes the best remaining window in the forecast and its share of the spare solar, so the next, smaller appliance sees less solar in that window. If nothing better is left today, the plan is run again on tomorrow's readings, assuming the same weather. The export rate is shown separately from appliance cost.
 
 ## Hosted database recovery
 

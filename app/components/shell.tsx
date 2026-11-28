@@ -68,7 +68,10 @@ function AccountBox({ account, accountsOn }: { account: Account; accountsOn: boo
   ) : (
     <div className="space-y-2 rounded-2xl bg-white/10 p-4">
       <p className="text-sm">You are using the demo house.</p>
-      <Link href="/login" className="flex min-h-12 items-center justify-center rounded-xl bg-amber-400 font-semibold text-stone-950 transition hover:bg-amber-300 active:scale-95">Log in</Link>
+      <div className="grid grid-cols-2 gap-2">
+        <Link href="/login" className="flex min-h-12 items-center justify-center rounded-xl bg-amber-400 font-semibold text-stone-950 transition hover:bg-amber-300 active:scale-95">Log in</Link>
+        <Link href="/signup" className="flex min-h-12 items-center justify-center rounded-xl border border-white/60 font-semibold text-white transition hover:bg-white/10 active:scale-95">Sign up</Link>
+      </div>
     </div>
   );
 }
@@ -115,7 +118,10 @@ export function MobileBar({ account, accountsOn }: { account: Account; accountsO
         {accountsOn && (account ? (
           <form action={logout}><button type="submit" className="min-h-12 rounded-xl border border-white/60 px-4 font-semibold">Log out</button></form>
         ) : (
-          <Link href="/login" className="flex min-h-12 items-center rounded-xl bg-amber-400 px-4 font-semibold text-stone-950">Log in</Link>
+          <span className="flex gap-2">
+            <Link href="/signup" className="flex min-h-12 items-center rounded-xl border border-white/60 px-4 font-semibold">Sign up</Link>
+            <Link href="/login" className="flex min-h-12 items-center rounded-xl bg-amber-400 px-4 font-semibold text-stone-950">Log in</Link>
+          </span>
         ))}
       </header>
       <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-stone-300 bg-white/95 backdrop-blur lg:hidden">
