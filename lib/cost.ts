@@ -8,7 +8,6 @@ export type Reading = {
   grid_export_kw: number;
 };
 
-const slotMs = 15 * 60_000;
 export const staleMinutes = 20;
 
 type SolarLoad = Pick<Reading, "solar_kw" | "home_load_kw">;
@@ -26,7 +25,9 @@ export function estimateCost(appliance: Appliance, tariff: Tariff, reading?: Sol
 
 export function estimateCycleAt(
   appliance: Appliance, tariff: Tariff, slots: ReadonlyMap<number, Reading>, start: number,
+  slotMinutes = 15,
 ) {
+  const slotMs = slotMinutes * 60_000;
   const end = start + appliance.minutes * 60_000;
   let cost = 0;
 
@@ -42,6 +43,7 @@ export function estimateCycleAt(
 
 export function bestSolarWindow(
   appliance: Appliance, tariff: Tariff, readings: Reading[], after: number,
+  slotMinutes = 15,
 ) {
   const slots = new Map(readings.map((reading) => [Date.parse(reading.recorded_at), reading]));
   const gridCost = estimateCost(appliance, tariff);
@@ -50,7 +52,7 @@ export function bestSolarWindow(
   for (const start of [...slots.keys()].sort((a, b) => a - b)) {
     if (start <= after) continue;
 
-    const cycle = estimateCycleAt(appliance, tariff, slots, start);
+    const cycle = estimateCycleAt(appliance, tariff, slots, start, slotMinutes);
 
     // Require a complete trace and at least one rupee of solar savings.
     if (cycle && gridCost - cycle.cost >= 1 && (!best || cycle.cost < best.cost - 1e-8)) {

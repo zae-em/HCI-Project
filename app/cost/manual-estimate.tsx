@@ -4,29 +4,36 @@ import { useState } from "react";
 import { estimateCost } from "../../lib/cost";
 import type { Appliance, Tariff } from "../../lib/cost";
 
+// D6 (A-03): three plain choices instead of asking for spare solar in kW.
+const choices = [
+  { id: "none", label: "No sun, or I am not sure", spareKw: 0 },
+  { id: "little", label: "Little spare solar (cloudy)", spareKw: 0.5 },
+  { id: "some", label: "Some spare solar", spareKw: 1.5 },
+  { id: "lot", label: "A lot of spare solar (bright sun)", spareKw: 3 },
+] as const;
+
 export default function ManualEstimate({ appliance, tariff }: {
   appliance: Appliance;
   tariff: Tariff;
 }) {
-  const [input, setInput] = useState("0");
-  const spareKw = Number(input);
-  const valid = input.trim() !== "" && Number.isFinite(spareKw) && spareKw >= 0;
-  const estimate = valid
-    ? estimateCost(appliance, tariff, { solar_kw: spareKw, home_load_kw: 0 })
-    : undefined;
+  const [picked, setPicked] = useState<(typeof choices)[number]["id"]>("none");
+  const choice = choices.find((item) => item.id === picked) ?? choices[0];
+  const estimate = estimateCost(appliance, tariff, { solar_kw: choice.spareKw, home_load_kw: 0 });
 
   return (
-    <div className="space-y-2">
-      <label className="block font-semibold" htmlFor="spare-solar">Manual estimate</label>
-      <p id="spare-solar-hint" className="text-sm">Enter spare solar power in kW after your home uses what it needs. Use 0 for grid power only.</p>
-      <input id="spare-solar" className="min-h-12 w-full rounded-xl border border-stone-600 px-3"
-        type="number" min="0" step="any" inputMode="decimal" value={input}
-        aria-describedby="spare-solar-hint" aria-invalid={!valid}
-        onChange={(event) => setInput(event.currentTarget.value)} />
-      <output htmlFor="spare-solar" className="block" aria-live="polite">
-        {estimate === undefined ? "Enter a number of 0 or higher." :
-          "Estimated cost · Rs " + Math.round(estimate) + " per cycle"}
+    <fieldset className="space-y-2">
+      <legend className="font-semibold">Without a fresh reading, how much sun do you see?</legend>
+      {choices.map((item) => (
+        <label key={item.id} className="flex min-h-12 items-center gap-3">
+          <input type="radio" name="sun" className="size-5" checked={picked === item.id}
+            onChange={() => setPicked(item.id)} />
+          {item.label}
+        </label>
+      ))}
+      <output className="block text-lg font-bold" aria-live="polite">
+        Rough estimate · Rs {Math.round(estimate)} per cycle
       </output>
-    </div>
+      <p className="text-sm">A guess from your answer, not a measured value.</p>
+    </fieldset>
   );
 }
