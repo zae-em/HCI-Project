@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { adminDb, currentSession } from "../../lib/accounts";
 import type { UserRow } from "../../lib/accounts";
+import { parseSaved } from "../../lib/settings";
 import { adminCreateUser, adminDeleteUser, adminResetPassword } from "../actions";
 import { Rise } from "../components/motion-kit";
 
@@ -23,21 +24,26 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   if (!session || session.role !== "admin") redirect("/login");
   const { msg } = await searchParams;
   const db = adminDb();
-  const [users, apps, households] = await Promise.all([
+  const [users, apps, households, states] = await Promise.all([
     db.from("app_users").select("id, username, display_name, role, household_id, created_at, last_login_at, login_count")
       .order("created_at", { ascending: false }).returns<UserRow[]>(),
     db.from("appliances").select("household_id"),
     db.from("households").select("id"),
+    db.from("user_state").select("user_id, state"),
   ]);
   const list = users.data ?? [];
   const perHousehold = new Map<string, number>();
   for (const row of apps.data ?? []) perHousehold.set(row.household_id, (perHousehold.get(row.household_id) ?? 0) + 1);
+  const savedCounts = new Map((states.data ?? []).map((row) => [
+    row.user_id, parseSaved(row.state?.apps).length,
+  ]));
+  const savedTotal = [...savedCounts.values()].reduce((total, count) => total + count, 0);
   const day = Date.now() - 86_400_000, week = Date.now() - 7 * 86_400_000;
   const stats = [
     { label: "Accounts", value: list.length },
     { label: "Admins", value: list.filter((u) => u.role === "admin").length },
     { label: "Households", value: households.data?.length ?? 0 },
-    { label: "Appliances", value: apps.data?.length ?? 0 },
+    { label: "Appliances", value: (apps.data?.length ?? 0) + savedTotal },
     { label: "New this week", value: list.filter((u) => Date.parse(u.created_at) >= week).length },
     { label: "Logged in last 24 hours", value: list.filter((u) => u.last_login_at && Date.parse(u.last_login_at) >= day).length },
   ];
@@ -78,7 +84,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
                   <td className="py-2 pr-3 font-semibold">{user.username}{user.display_name && user.display_name !== user.username ? <span className="block text-sm font-normal">{user.display_name}</span> : null}</td>
                   <td className="py-2 pr-3">{user.role}</td>
                   <td className="py-2 pr-3">{user.household_id === "demo" ? "demo house" : user.household_id}</td>
-                  <td className="py-2 pr-3">{perHousehold.get(user.household_id) ?? 0}</td>
+                  <td className="py-2 pr-3">{(perHousehold.get(user.household_id) ?? 0) + (savedCounts.get(user.id) ?? 0)}</td>
                   <td className="py-2 pr-3">{user.login_count}</td>
                   <td className="py-2 pr-3">{when(user.last_login_at)}</td>
                   <td className="py-2 pr-3">{when(user.created_at)}</td>
