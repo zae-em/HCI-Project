@@ -45,6 +45,14 @@ export function PracticeBar({ initialWeather, realMinutes, pickedMinutes }: {
   const pickedRef = useRef(picked);
   pickedRef.current = picked;
 
+  // Page colours, logo and tab icon follow the picked weather at once (visual only).
+  useEffect(() => {
+    document.documentElement.setAttribute("data-weather", weather);
+    document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]').forEach((link) => {
+      link.href = "/weather/" + weather + ".svg";
+    });
+  }, [weather]);
+
   // Keep the clock moving: when a new 10-minute reading arrives, show it (only while following now).
   useEffect(() => {
     const tick = setInterval(() => {

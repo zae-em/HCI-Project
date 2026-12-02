@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { loadDay, snapshot } from "../../lib/day";
 import type { DayQuery } from "../../lib/day";
-import { money } from "../../lib/format";
+import { kw, money } from "../../lib/format";
 import { CountUp, Rise } from "../components/motion-kit";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +36,7 @@ export default async function Selling({ searchParams }: { searchParams: Promise<
       <Rise as="section" order={1} className="card space-y-2" aria-labelledby="export-heading">
         <h2 id="export-heading" className="eyebrow">Right now</h2>
         {live && sending > 0 ? (
-          <p className="text-lg font-bold">Sending back {sending} kW earns about {money(sending * ctx.tariff.export_rate)} per hour.</p>
+          <p className="text-lg font-bold">Sending back {kw(sending)} kW earns about {money(sending * ctx.tariff.export_rate)} per hour.</p>
         ) : live ? (
           <p className="text-lg font-bold">Nothing is being sent back right now. Your home is using all the solar, or there is none.</p>
         ) : (

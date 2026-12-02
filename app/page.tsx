@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { loadDay, snapshot, whenLabel } from "../lib/day";
 import type { DayQuery } from "../lib/day";
-import { clock, hourOf, money } from "../lib/format";
+import { clock, hourOf, kw, money } from "../lib/format";
 import { buildRows } from "../lib/rows";
 import { weathers } from "../lib/solar";
 import ApplianceHome from "./components/appliance-home";
@@ -45,15 +45,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<Day
       <div className="grid gap-5 lg:grid-cols-3">
         {live ? (
           <Rise as="section" className="card-hero space-y-4 lg:col-span-2" aria-labelledby="now-heading">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-amber-300/70 blur-3xl motion-safe:animate-pulse" />
+            <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-[var(--hero-glow)] blur-3xl motion-safe:animate-pulse" />
             <h2 id="now-heading" className="eyebrow relative">{whenLabel(ctx)} · {weathers[ctx.weather].label}</h2>
             <div className="relative">
               <p className="text-sm">{ctx.when === "live" ? "Solar power at this moment, not today’s total" : "Solar power at this time, not the day’s total"}</p>
               <p className="text-5xl font-bold"><CountUp value={live.solar_kw} decimals={2} suffix=" kW" /></p>
             </div>
             <dl className="relative grid gap-3 sm:grid-cols-2">
-              <Stat icon="🏠" label="Your home using" tone="home">{live.home_load_kw} kW</Stat>
-              <Stat icon="🔌" label="Taken from the grid" tone="grid">{live.grid_import_kw} kW</Stat>
+              <Stat icon="🏠" label="Your home using" tone="home">{kw(live.home_load_kw)} kW</Stat>
+              <Stat icon="🔌" label="Taken from the grid" tone="grid">{kw(live.grid_import_kw)} kW</Stat>
             </dl>
             {possible >= 1 ? (
               <p className="saving relative"><span aria-hidden="true">✓</span>
@@ -85,7 +85,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Day
                   {runningNow.map((a) => (
                     <li key={a.id} className="flex items-center justify-between gap-2">
                       <span>
-                        <span className="block font-semibold">{a.name} · {a.power_kw} kW</span>
+                        <span className="block font-semibold">{a.name} · {kw(a.power_kw)} kW</span>
                         <span className="block text-sm">
                           {(shares.get(a.id) ?? 0) >= a.power_kw - 0.05 ? "All on solar"
                             : (shares.get(a.id) ?? 0) < 0.05 ? "All from the grid"

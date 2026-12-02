@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { loadDay, snapshot, whenLabel } from "../../lib/day";
 import type { DayQuery } from "../../lib/day";
-import { money } from "../../lib/format";
+import { kw, money } from "../../lib/format";
 import { customHref } from "../../lib/settings";
 import { weathers } from "../../lib/solar";
 import { CountUp, Rise } from "../components/motion-kit";
@@ -42,8 +42,8 @@ export default async function Usage({ searchParams }: { searchParams: Promise<Da
           <h2 id="usage-now" className="eyebrow">Right now</h2>
           <dl className="grid gap-3">
             <Stat icon="☀️" label="Solar making" tone="sun"><CountUp value={live.solar_kw} decimals={2} suffix=" kW" /></Stat>
-            <Stat icon="🏠" label="Your home using" tone="home">{live.home_load_kw} kW{extraKw > 0 && baseKw !== undefined ? <span className="block text-sm font-normal">{baseKw} kW normal use + {extraKw.toFixed(1)} kW running</span> : null}</Stat>
-            <Stat icon="🔌" label="Taken from the grid" tone="grid">{live.grid_import_kw} kW</Stat>
+            <Stat icon="🏠" label="Your home using" tone="home">{kw(live.home_load_kw)} kW{extraKw > 0 && baseKw !== undefined ? <span className="block text-sm font-normal">{kw(baseKw)} kW normal use + {extraKw.toFixed(1)} kW running</span> : null}</Stat>
+            <Stat icon="🔌" label="Taken from the grid" tone="grid">{kw(live.grid_import_kw)} kW</Stat>
           </dl>
           <p className="text-sm">{ctx.when === "live" ? "Latest reading, " + (age === 0 ? "just now" : age + (age === 1 ? " minute ago" : " minutes ago")) + "." : "Estimate for this time from the day’s forecast."}</p>
         </Rise>
@@ -60,7 +60,7 @@ export default async function Usage({ searchParams }: { searchParams: Promise<Da
           {rows.map(({ a, s, href }) => (
             <li key={a.id}>
               <Link href={href} className="flex min-h-14 items-center justify-between gap-3 py-2 hover:bg-amber-50">
-                <span><span className="block font-bold">{a.name}</span><span className="text-sm">{a.minutes} min · {a.power_kw} kW</span></span>
+                <span><span className="block font-bold">{a.name}</span><span className="text-sm">{a.minutes} min · {kw(a.power_kw)} kW</span></span>
                 <span className="text-right">
                   <span className="block text-sm">Start now</span>
                   <span className="block text-xl font-bold">{s.nowCost === undefined ? "Not sure" : money(s.nowCost)}</span>

@@ -36,14 +36,43 @@ function Icon({ name, className = "h-5 w-5" }: { name: string; className?: strin
 export function Logo() {
   return (
     <span className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-      <motion.svg viewBox="0 0 32 32" className="h-9 w-9" aria-hidden="true"
-        animate={{ rotate: 360 }} transition={{ duration: 40, repeat: Infinity, ease: "linear" }}>
-        <circle cx="16" cy="16" r="7" fill="#fbbf24" stroke="#78350f" strokeWidth="2" />
-        {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
-          <line key={deg} x1="16" y1="3" x2="16" y2="6.5" stroke="#fbbf24" strokeWidth="2.2" strokeLinecap="round"
-            transform={`rotate(${deg} 16 16)`} />
-        ))}
-      </motion.svg>
+      {/* One glyph per weather; CSS shows the one that matches data-weather on <html>. */}
+      <svg viewBox="0 0 32 32" className="h-9 w-9" aria-hidden="true">
+        <g className="wx-glyph wx-sunny">
+          <g className="logo-spin">
+            <circle cx="16" cy="16" r="7" fill="#fbbf24" stroke="#78350f" strokeWidth="2" />
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+              <line key={deg} x1="16" y1="3" x2="16" y2="6.5" stroke="#fbbf24" strokeWidth="2.2" strokeLinecap="round"
+                transform={`rotate(${deg} 16 16)`} />
+            ))}
+          </g>
+        </g>
+        <g className="wx-glyph wx-hazy">
+          <circle cx="16" cy="12" r="6" fill="#fcd34d" stroke="#78350f" strokeWidth="2" />
+          <g stroke="#e7e5e4" strokeWidth="2.2" strokeLinecap="round">
+            <line x1="5" y1="22" x2="27" y2="22" />
+            <line x1="8" y1="27" x2="24" y2="27" />
+          </g>
+        </g>
+        <g className="wx-glyph wx-partly-cloudy">
+          <circle cx="12" cy="11" r="5.5" fill="#fbbf24" stroke="#78350f" strokeWidth="2" />
+          <path transform="translate(5 8) scale(1.1)" d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"
+            fill="#f1f5f9" stroke="#475569" strokeWidth="1.6" strokeLinejoin="round" />
+        </g>
+        <g className="wx-glyph wx-cloudy">
+          <path transform="translate(0 -1) scale(1.33)" d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"
+            fill="#e2e8f0" stroke="#475569" strokeWidth="1.5" strokeLinejoin="round" />
+        </g>
+        <g className="wx-glyph wx-rainy">
+          <path transform="translate(1 -5) scale(1.25)" d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"
+            fill="#cbd5e1" stroke="#475569" strokeWidth="1.6" strokeLinejoin="round" />
+          <g stroke="#7dd3fc" strokeWidth="2.2" strokeLinecap="round">
+            <line x1="11" y1="23" x2="9.5" y2="28" />
+            <line x1="17" y1="23" x2="15.5" y2="28" />
+            <line x1="23" y1="23" x2="21.5" y2="28" />
+          </g>
+        </g>
+      </svg>
       WattWorth
     </span>
   );

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { Appliance } from "../../lib/cost";
+import { kw } from "../../lib/format";
 import { customHref, maxSaved } from "../../lib/settings";
 import type { SavedAppliance } from "../../lib/settings";
 import { PressLink } from "./motion-kit";
@@ -97,7 +98,7 @@ export default function ApplianceHome({ stored, saved, running, favorites }: {
               </span>
               <span>
                 <span className="block font-bold">{row.name}</span>
-                <span className="text-sm">{row.min} min cycle · {row.kw} kW{row.index >= 0 ? " · added by you" : ""}</span>
+                <span className="text-sm">{row.min} min cycle · {kw(row.kw)} kW{row.index >= 0 ? " · added by you" : ""}</span>
               </span>
             </span>
           </PressLink>

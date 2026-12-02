@@ -7,9 +7,48 @@
 }
 
 
+/* Page colours follow the weather picked in the Weather and time bar (data-weather on <html>).
+   Cards stay white, so text on them reads the same on every weather. */
+@property --hero-from { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --hero-via { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --hero-to { syntax: "<color>"; inherits: true; initial-value: transparent; }
+
+:root, [data-weather="sunny"] {
+  --page-bg: #fffbeb;
+  --blob-a: #fcd34d; --blob-b: #7dd3fc; --blob-c: #fdba74;
+  --hero-from: rgb(253 230 138 / 0.8); --hero-via: rgb(255 237 213 / 0.8); --hero-to: rgb(186 230 253 / 0.7);
+  --hero-border: rgb(252 211 77 / 0.7); --hero-glow: rgb(252 211 77 / 0.7);
+}
+[data-weather="hazy"] {
+  --page-bg: #faf6ee;
+  --blob-a: #f1e2b3; --blob-b: #e8ddc9; --blob-c: #f0d8b4;
+  --hero-from: rgb(245 233 205 / 0.85); --hero-via: rgb(248 241 229 / 0.85); --hero-to: rgb(236 228 214 / 0.8);
+  --hero-border: rgb(222 205 170 / 0.8); --hero-glow: rgb(241 226 179 / 0.7);
+}
+[data-weather="partly-cloudy"] {
+  --page-bg: #f8f7f2;
+  --blob-a: #fde68a; --blob-b: #cbd5e1; --blob-c: #b8c7d8;
+  --hero-from: rgb(253 240 196 / 0.85); --hero-via: rgb(238 241 244 / 0.85); --hero-to: rgb(213 222 232 / 0.8);
+  --hero-border: rgb(203 213 225 / 0.9); --hero-glow: rgb(253 230 138 / 0.55);
+}
+[data-weather="cloudy"] {
+  --page-bg: #eef1f5;
+  --blob-a: #cbd5e1; --blob-b: #a9b6c8; --blob-c: #b4c1d2;
+  --hero-from: rgb(226 232 240 / 0.9); --hero-via: rgb(237 241 246 / 0.9); --hero-to: rgb(207 216 227 / 0.85);
+  --hero-border: rgb(176 189 206 / 0.9); --hero-glow: rgb(203 213 225 / 0.7);
+}
+[data-weather="rainy"] {
+  --page-bg: #e2e9f2;
+  --blob-a: #a9bcd6; --blob-b: #9fb0c6; --blob-c: #b3c6de;
+  --hero-from: rgb(201 214 230 / 0.92); --hero-via: rgb(221 229 239 / 0.92); --hero-to: rgb(191 208 228 / 0.9);
+  --hero-border: rgb(148 167 192 / 0.9); --hero-glow: rgb(148 167 192 / 0.5);
+}
+
 @layer base {
   body {
-    @apply min-h-screen bg-amber-50 text-base text-stone-950 antialiased;
+    @apply min-h-screen text-base text-stone-950 antialiased;
+    background-color: var(--page-bg);
+    transition: background-color 600ms ease;
   }
 
   :focus-visible {
@@ -23,8 +62,10 @@
   }
 
   .card-hero {
-    @apply relative overflow-hidden rounded-3xl border border-amber-300/70 bg-gradient-to-br from-amber-200/80 via-orange-100/80
-      to-sky-200/70 p-5 shadow-xl shadow-amber-900/10 backdrop-blur-sm;
+    @apply relative overflow-hidden rounded-3xl border p-5 shadow-xl shadow-amber-900/10 backdrop-blur-sm;
+    border-color: var(--hero-border);
+    background-image: linear-gradient(to bottom right, var(--hero-from), var(--hero-via), var(--hero-to));
+    transition: --hero-from 600ms ease, --hero-via 600ms ease, --hero-to 600ms ease, border-color 600ms ease;
   }
 
   .tile {
@@ -59,15 +100,47 @@
   opacity: 0.55;
   animation: drift 28s ease-in-out infinite alternate;
 }
-.blob-a { width: 34rem; height: 34rem; top: -8rem; right: -6rem; background: #fcd34d; }
-.blob-b { width: 30rem; height: 30rem; bottom: -10rem; left: 12rem; background: #7dd3fc; animation-duration: 34s; }
-.blob-c { width: 24rem; height: 24rem; top: 40%; left: 40%; background: #fdba74; opacity: 0.35; animation-duration: 40s; }
+.blob { transition: background-color 600ms ease; }
+.blob-a { width: 34rem; height: 34rem; top: -8rem; right: -6rem; background-color: var(--blob-a); }
+.blob-b { width: 30rem; height: 30rem; bottom: -10rem; left: 12rem; background-color: var(--blob-b); animation-duration: 34s; }
+.blob-c { width: 24rem; height: 24rem; top: 40%; left: 40%; background-color: var(--blob-c); opacity: 0.35; animation-duration: 40s; }
 
 @keyframes drift {
   from { transform: translate3d(0, 0, 0) scale(1); }
   to { transform: translate3d(-4rem, 3rem, 0) scale(1.15); }
 }
 
+/* Light rain behind the page, only on rainy days. */
+.rain {
+  position: absolute;
+  inset: -2rem 0 0 0;
+  opacity: 0;
+  background-image: repeating-linear-gradient(105deg, transparent 0 22px, rgb(71 85 105 / 0.12) 22px 23px);
+  background-size: 120px 120px;
+  transition: opacity 600ms ease;
+  animation: rainfall 1.2s linear infinite;
+}
+[data-weather="rainy"] .rain { opacity: 1; }
+
+@keyframes rainfall {
+  from { background-position: 0 0; }
+  to { background-position: -32px 120px; }
+}
+
+/* The logo shows the glyph for the picked weather. Only the sun turns. */
+.wx-glyph { display: none; }
+[data-weather="sunny"] .wx-sunny,
+[data-weather="hazy"] .wx-hazy,
+[data-weather="partly-cloudy"] .wx-partly-cloudy,
+[data-weather="cloudy"] .wx-cloudy,
+[data-weather="rainy"] .wx-rainy { display: inline; }
+.logo-spin { transform-box: view-box; transform-origin: 16px 16px; animation: spin 40s linear infinite; }
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .blob { animation: none; }
+  .blob, .rain, .logo-spin { animation: none; }
+  body, .blob, .rain, .card-hero { transition: none; }
 }

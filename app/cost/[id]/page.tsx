@@ -4,7 +4,7 @@ import { estimateCost, estimateCycleAt } from "../../../lib/cost";
 import type { Appliance } from "../../../lib/cost";
 import { loadDay, snapshot, whenLabel } from "../../../lib/day";
 import { buildPlan, tomorrowSentence } from "../../../lib/rows";
-import { clock as time, hourOf, money } from "../../../lib/format";
+import { clock as time, hourOf, kw, money } from "../../../lib/format";
 import { peakKw, readingMinutes, solarKw, sunrise, sunset, weathers } from "../../../lib/solar";
 import { CountUp, Rise, SunArc } from "../../components/motion-kit";
 import { Stat } from "../../components/stat";
@@ -147,7 +147,7 @@ export default async function CostPage({ params, searchParams }: {
       <Link className="action-link" href="/">← All appliances</Link>
       <div className="space-y-1">
         <h1 className="text-3xl font-bold">{appliance.name}</h1>
-        <p>{appliance.minutes} min cycle · {appliance.power_kw} kW</p>
+        <p>{appliance.minutes} min cycle · {kw(appliance.power_kw)} kW</p>
         <p className="text-sm">
           {whenLabel(ctx)} · {weathers[weather].label}
         </p>
@@ -241,9 +241,9 @@ export default async function CostPage({ params, searchParams }: {
           <Rise as="section" order={3} id="usage-costs" className="card space-y-2" aria-labelledby="usage-costs-heading">
             <h2 id="usage-costs-heading" className="eyebrow">Usage &amp; Costs</h2>
             <dl className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-              <Stat icon="☀️" label="Solar making" tone="sun">{live.solar_kw} kW</Stat>
-              <Stat icon="🏠" label="Your home using" tone="home">{live.home_load_kw} kW</Stat>
-              <Stat icon="🔌" label="Taken from the grid" tone="grid">{live.grid_import_kw} kW</Stat>
+              <Stat icon="☀️" label="Solar making" tone="sun">{kw(live.solar_kw)} kW</Stat>
+              <Stat icon="🏠" label="Your home using" tone="home">{kw(live.home_load_kw)} kW</Stat>
+              <Stat icon="🔌" label="Taken from the grid" tone="grid">{kw(live.grid_import_kw)} kW</Stat>
             </dl>
             <p className="text-sm">
               {ctx.when === "live"
@@ -312,7 +312,7 @@ export default async function CostPage({ params, searchParams }: {
         </div>
         <p>A unit is one kWh. Units sent back earn much less than units you buy cost, so using your own solar is worth more than selling it. Appliance costs above are separate.</p>
         {live && live.grid_export_kw > 0 && (
-          <p className="font-semibold">Sending back {Math.round(live.grid_export_kw * 100) / 100} kW right now earns about {money(live.grid_export_kw * tariff.export_rate)} per hour.</p>
+          <p className="font-semibold">Sending back {kw(live.grid_export_kw)} kW right now earns about {money(live.grid_export_kw * tariff.export_rate)} per hour.</p>
         )}
         <p className="text-sm">Estimate only. Your bill adds taxes and charges. {ctx.ownRates ? "Your rates." : "Default rates."}</p>
       </Rise>
